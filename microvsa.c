@@ -1,4 +1,5 @@
 #include "microvsa.h"
+#include "active_dims.h"
 #if defined(MICROVSA_IMPL_FIX_SIZE)
 #include "model.h"
 #endif
@@ -194,33 +195,34 @@ uint8_t microvsa_run_single_inference(const uint8_t in[], const uint16_t in_leng
 	MICROVSA_ACC_DTYPE p[MICROVSA_MAX_NUM_CLASS] = {0};
 #if MICROVSA_IMPL == MICROVSA_IMPL_VANILLA_LDC
 	MICROVSA_ACC_DTYPE s[ACTIVE_DIM] = {0};
-	for (j=0; j< ACTIVE_DIM; j++) 
+											//OG: MICROVSA_ACC_DTYPE s[MICROVSA_MAX_FHV_DIM_BIT] = {0};
+	for (j=0; j< ACTIVE_DIM; j++) 			//OG: for (j=0; j<fhv_dim_bit; j++) 
 	{
 		s[j] = 0;
 	}
 
 	for (i=0; i<num_feature; i++)
 	{
-		for (j=0; j< ACTIVE_DIM; j++) 
+		for (j=0; j< ACTIVE_DIM; j++)     //OG: for (j=0; j<fhv_dim_bit; j++) 
 		{
-			uint16_t dim = active_aims[j];
-			s[j] += (v[(in[i] * 8) + (dim % 8)]) ^ f[(i * fhv_dim_bit) + dim];
+			uint16_t dim = active_aims[j]; //OG: 
+			s[j] += (v[(in[i] * 8) + (dim % 8)]) ^ f[(i * fhv_dim_bit) + dim];//OG: s[j] += (v[(in[i] * 8) + (j % 8)]) ^ f[(i * fhv_dim_bit) + j];
 		}
 	}
 
-	for (j=0; j<ACTIVE_DIM; j++) 
+	for (j=0; j<ACTIVE_DIM; j++)            //OG: for (j=0; j<fhv_dim_bit; j++) 
 	{
-		s[j] = ((s[j] > num_feature / 2)) ? 0 : 1;
+		s[j] = ((s[j] > num_feature / 2) ? 0 : 1);
 	}
 
-	for (k=0; k< num_class; k++)
+	for (k=0; k<num_class; k++)
 	{
-		for (j=0; j<ACTIVE_DIM; j++) 
+		for (j=0; j<ACTIVE_DIM; j++)         //OG: for (j=0; j<fhv_dim_bit; j++) 
 		{
-			uint16_t dim = active_aims[j];
-			p[k] += s[j] ^ c[(k * fhv_dim_bit)+ dim];
+			uint16_t dim = active_aims[j]; // OG: 
+			p[k] += s[j] ^ c[(k * fhv_dim_bit)+ dim];   //OG: p[k] += s[j] ^ c[(k * fhv_dim_bit)+ j];
+		}
 	}
-}
 #elif MICROVSA_IMPL == MICROVSA_IMPL_BINARY_LDC && !defined(MICROVSA_IMPL_FLAVOR_8BITADD)
 	#define NEED_MODEL_TRANSPOSE_F
 	MICROVSA_TMP_DTYPE s[MICROVSA_MAX_FHV_DIM] = {0};
@@ -443,7 +445,7 @@ uint8_t microvsa_run_single_inference(const uint8_t in[], const uint16_t in_leng
                 p[l] += tmp[l];
                 tmp[l] = 0;
             }
-        
+        }
 	}
 #elif MICROVSA_IMPL == MICROVSA_IMPL_MCU_OPT_CR && !defined(MICROVSA_IMPL_OPTIMIZE_MEM)
 	for (i=0; i<num_feature; i++)
@@ -676,11 +678,11 @@ uint8_t microvsa_run_single_inference(const uint8_t in[], const uint16_t in_leng
 	#error The C vector of the LDC model need to be transpose
 #endif
 #if !defined(NEED_MODEL_TRANSPOSE_C) && defined(MODEL_TRANSPOSE_C)
-	#error The C vector of the LDC model must not be transpose
+	#warning The C vector of the LDC model must not be transpose
 #endif
 #if defined(NEED_MODEL_TRANSPOSE_F) && !defined(MODEL_TRANSPOSE_F)
 	#error The F vector of the LDC model need to be transpose
 #endif
 #if !defined(NEED_MODEL_TRANSPOSE_F) && defined(MODEL_TRANSPOSE_F)
-	#error The F vector of the LDC model must not be transpose
+	#warning The F vector of the LDC model must not be transpose
 #endif

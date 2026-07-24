@@ -9,31 +9,31 @@
 
 /* Uncomment the following line to transpose the F and/or C vectors, depending on the MicroVSA implementation chosen. 
  * See the list of support configuration below for more information */
-// # define MODEL_TRANSPOSE_F
-// # define MODEL_TRANSPOSE_C
+# define MODEL_TRANSPOSE_F
+# define MODEL_TRANSPOSE_C
 
 /* Uncomment the following line to store the F, C, and/or V vectors in RAM instead of flash */
-// #define MODEL_F_IN_RAM
-// #define MODEL_V_IN_RAM
-// #define MODEL_C_IN_RAM
+//#define MODEL_F_IN_RAM
+//#define MODEL_V_IN_RAM
+//#define MODEL_C_IN_RAM
 
 /********************************** 
  * MicroVSA Implementation Setting 
  **********************************/
 
-#define MICROVSA_IMPL_WORDSIZE 32           // 8 for 8-bit MCU, 16 for 16-bit MCU and 32 for 32-bit MCU
+#define MICROVSA_IMPL_WORDSIZE 8           // 8 for 8-bit MCU, 16 for 16-bit MCU and 32 for 32-bit MCU
 
-#define MICROVSA_TMP_DTYPE uint32_t         // datatype for all temporary variables. uint8_t for 8-bit MCU, uint16_t for 16-bit MCU or uint32_t for 32-bit MCU
-#define MICROVSA_ACC_DTYPE int32_t          // datatype for all accumulators. int16_t for 8/16-bit MCU or int32_t for 32-bit MCU
+#define MICROVSA_TMP_DTYPE uint8_t         // datatype for all temporary variables. uint8_t for 8-bit MCU, uint16_t for 16-bit MCU or uint32_t for 32-bit MCU
+#define MICROVSA_ACC_DTYPE int16_t          // datatype for all accumulators. int16_t for 8/16-bit MCU or int32_t for 32-bit MCU
 
-#define MICROVSA_IMPL_USE_LUT	            // 8/16-bit MCU must use LUT, 32-bit MCU can comment this line to use hamming weight based implementation
-#define MICROVSA_IMPL_LUTBIT 8              // 8 (256-entries LUT) or 11 (2048-entries LUT)
-// #define MICROVSA_IMPL_LUT_IN_RAM         // store the LUT in RAM instead of flash (may result in speedup in some MCUs)
-#define MICROVSA_LUT_DTYPE int32_t	        // datatype for the LUT result. int8_t on 8-bit MCU, MICROVSA_ACC_DTYPE on 16/32-bit MCU
+#define MICROVSA_IMPL_USE_LUT	        // 8/16-bit MCU must use LUT, 32-bit MCU can comment this line to use hamming weight based implementation
+#define MICROVSA_IMPL_LUTBIT 8           // 8 (256-entries LUT) or 11 (2048-entries LUT)
+// #define MICROVSA_IMPL_LUT_IN_RAM            // store the LUT in RAM instead of flash (may result in speedup in some MCUs)
+#define MICROVSA_LUT_DTYPE int8_t	        // datatype for the LUT result. int8_t on 8-bit MCU, MICROVSA_ACC_DTYPE on 16/32-bit MCU
 
-#define MICROVSA_MAX_NUM_CLASS 6            // maximum number of class in the model
-#define MICROVSA_MAX_FHV_DIM 2              // maximum value of Df in word e.g. if Df=64 and MICROVSA_IMPL_WORDSIZE=32, set this value to 2
-#define MICROVSA_MAX_FHV_DIM_BIT 64         // set to MICROVSA_MAX_FHV_DIM * MICROVSA_IMPL_WORDSIZE
+#define MICROVSA_MAX_NUM_CLASS 1         // maximum number of class in the model (must be >= MICROVSA_MODEL_NUM_CLASS in model.h)
+#define MICROVSA_MAX_FHV_DIM 1           // maximum value of Df in word e.g. if Df=64 and MICROVSA_IMPL_WORDSIZE=32, set this value to 2
+#define MICROVSA_MAX_FHV_DIM_BIT 8      // set to MICROVSA_MAX_FHV_DIM * MICROVSA_IMPL_WORDSIZE
 
 /********************************
  * List of support configuration
@@ -74,12 +74,12 @@
 #define MICROVSA_IMPL_MCU_OPT_RRI 4      // MCU-Optimized LDC / C (Row-wise) F (Row-wise) I
 #define MICROVSA_IMPL_MCU_OPT_RRII 5     // MCU-Optimized LDC / C (Row-wise) F (Row-wise) II
 
-// #define MICROVSA_IMPL MICROVSA_IMPL_MCU_OPT_CC
-// #define MICROVSA_IMPL_OPTIMIZE_MEM
-// #define MICROVSA_IMPL_POINTERIZE
+//#define MICROVSA_IMPL MICROVSA_IMPL_MCU_OPT_CC
+//#define MICROVSA_IMPL_OPTIMIZE_MEM
+//#define MICROVSA_IMPL_POINTERIZE
 // #define MICROVSA_IMPL_UNROLL
 // #define MICROVSA_IMPL_FLAVOR_8BITADD
-// #define MICROVSA_IMPL_FIX_SIZE       //  must be enable if MICROVSA_IMPL_UNROLL is enabled
+//#define MICROVSA_IMPL_FIX_SIZE       //  must be enable if MICROVSA_IMPL_UNROLL is enabled
 // #define MICROVSA_IMPL_DEBUG_P
 
 /******************** 
@@ -88,8 +88,7 @@
 
 // #define USE_DUMMY_DATA
 // #define MICROVSA_BENCHMARK_TEST_RUN
-#define TIMER_COUNTER_DTYPE uint32_t
+
+#define TIMER_COUNTER_DTYPE uint16_t
 
 #endif
-
-
